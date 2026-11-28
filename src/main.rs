@@ -23,8 +23,19 @@ fn main() {
             Ok(packet) => {
                 // println!("Captured packet: {:?}", packet);
                 let bytes = packet.data;
-                print!("{:?}", packet.header);
+                // print!("{:?}", packet.header);
                 println!("Captured {} bytes", bytes.len());
+                match etherparse::PacketHeaders::from_ethernet_slice(&bytes) {
+                    Ok(headers) => {
+                        print!("=============================\n");
+                        println!("Link      {:?}", headers.link);
+                        println!("Network   {:?}", headers.net);
+                        println!("Transport {:?}", headers.transport);
+                    }
+                    Err(err) => {
+                        eprintln!("Error parsing packet headers: {}", err);
+                    }
+                }
             }
             Err(Error::TimeoutExpired) => {
                 println!("Timeout expired, retrying...");
